@@ -1,0 +1,124 @@
+@{
+    ViewData["Title"] = "Ürünlerim";
+    var categories = ViewBag.Categories as IEnumerable<CategoryDto> ?? Enumerable.Empty<CategoryDto>();
+    var products = ViewBag.Products as IEnumerable<ProductDto> ?? Enumerable.Empty<ProductDto>();
+    var selectedCatId = ViewBag.SelectedCategoryId as int?;
+    var selectedCat = ViewBag.SelectedCategory as CategoryDto;
+    var searchQuery = ViewBag.SearchQuery as string;
+}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <h1 class="page-title">
+            @if(!string.IsNullOrEmpty(searchQuery))
+            { <span>"@searchQuery" için Sonuçlar</span> }
+            else if(selectedCat != null)
+            { <span>@selectedCat.Name</span> }
+            else
+            { <span>Tüm Ürünlerim</span> }
+        </h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Anasayfa</a></li>
+                <li class="breadcrumb-item active">Ürünler</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-lg-3 mb-4">
+            <div class="filter-sidebar">
+                <h5 class="filter-title"><i class="fas fa-filter me-2"></i>Filtrele</h5>
+                
+                <!-- Search -->
+                <form asp-controller="Products" asp-action="Index" method="get" class="mb-3">
+                    <div class="input-group">
+                        <input type="text" name="search" value="@searchQuery" placeholder="Ürün ara..." class="form-control" />
+                        <button type="submit" class="btn btn-pink"><i class="fas fa-search"></i></button>
+                    </div>
+                </form>
+
+                <!-- Categories -->
+                <h6 class="filter-subtitle">Kategoriler</h6>
+                <ul class="category-filter-list">
+                    <li><a asp-controller="Products" asp-action="Index" class="@(selectedCatId == null && string.IsNullOrEmpty(searchQuery) ? "active" : "")">
+                        <i class="fas fa-th me-2"></i>Tümü
+                    </a></li>
+                    @foreach(var cat in categories)
+                    {
+                        <li>
+                            <a asp-controller="Products" asp-action="Index" asp-route-categoryId="@cat.Id"
+                               class="@(selectedCatId == cat.Id ? "active" : "")"
+                               style="@(selectedCatId == cat.Id ? $"border-left: 3px solid {cat.ColorHex}; color: {cat.ColorHex};" : "")">
+                                <span class="cat-dot" style="background:@cat.ColorHex"></span>
+                                @cat.Name
+                                <span class="badge rounded-pill ms-auto" style="background:@cat.ColorHex">@cat.ProductCount</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="col-lg-9">
+            @if(!products.Any())
+            {
+                <div class="empty-state text-center py-5">
+                    <i class="fas fa-search fa-3x mb-3" style="color:#ddd"></i>
+                    <h4>Ürün bulunamadı</h4>
+                    <p class="text-muted">Bu kategoride henüz ürün yok veya arama kriterlerinizle eşleşen ürün bulunamadı.</p>
+                    <a asp-controller="Products" asp-action="Index" class="btn btn-primary-custom">Tüm Ürünler</a>
+                </div>
+            }
+            else
+            {
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-muted">@products.Count() ürün listeleniyor</span>
+                </div>
+                <div class="row g-4" id="productsGrid">
+                    @foreach(var product in products)
+                    {
+                        <div class="col-sm-6 col-xl-4">
+                            <div class="product-card">
+                                <div class="product-image-wrap">
+                                    @if(!string.IsNullOrEmpty(product.MainImagePath))
+                                    { <img src="@product.MainImagePath" alt="@product.Name" class="product-img" loading="lazy" /> }
+                                    else
+                                    { <div class="product-img-placeholder"><i class="fas fa-yarn"></i></div> }
+                                    <div class="product-overlay">
+                                        <a asp-controller="Products" asp-action="Detail" asp-route-id="@product.Id" class="btn-view">
+                                            <i class="fas fa-eye me-1"></i>İncele
+                                        </a>
+                                    </div>
+                                    @if(!string.IsNullOrEmpty(product.CategoryColor))
+                                    { <span class="product-badge" style="background:@product.CategoryColor">@product.CategoryName</span> }
+                                    @if(product.IsFeatured)
+                                    { <span class="featured-badge"><i class="fas fa-star"></i></span> }
+                                </div>
+                                <div class="product-info">
+                                    <h6 class="product-name">@product.Name</h6>
+                                    @if(!string.IsNullOrEmpty(product.ShortDescription))
+                                    { <p class="product-desc">@product.ShortDescription</p> }
+                                    <div class="product-footer">
+                                        @if(product.Price.HasValue)
+                                        { <span class="product-price">@product.Price.Value.ToString("N2") ₺</span> }
+                                        else
+                                        { <span class="product-price-info">Fiyat için iletişime geçin</span> }
+                                        <a asp-controller="Products" asp-action="Detail" asp-route-id="@product.Id" class="btn-detail">
+                                            Detay <i class="fas fa-arrow-right ms-1"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

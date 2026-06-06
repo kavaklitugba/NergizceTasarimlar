@@ -1,0 +1,112 @@
+@using NergizceTasarimlar.Core.Entities
+@model Product
+@{ Layout = "_AdminLayout"; ViewData["Title"] = "Yeni Ürün"; }
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4><i class="fas fa-plus me-2"></i>Yeni Ürün Ekle</h4>
+    <a asp-area="Admin" asp-action="Index" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>Geri</a>
+</div>
+
+<form asp-area="Admin" asp-action="Create" method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="admin-card mb-4">
+                <div class="admin-card-header"><h6><i class="fas fa-info-circle me-2"></i>Temel Bilgiler</h6></div>
+                <div class="admin-card-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Ürün Adı *</label>
+                            <input type="text" name="Name" class="form-control" required placeholder="Ürün adını girin..." />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Kategori *</label>
+                            <select name="CategoryId" class="form-select" required>
+                                <option value="">-- Kategori Seç --</option>
+                                @foreach(var cat in (IEnumerable<NergizceTasarimlar.Business.DTOs.CategoryDto>)ViewBag.Categories)
+                                { <option value="@cat.Id">@cat.Name</option> }
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Fiyat (₺)</label>
+                            <input type="number" step="0.01" name="Price" class="form-control" placeholder="0.00" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Kısa Açıklama</label>
+                            <textarea name="ShortDescription" class="form-control" rows="2" placeholder="Ürünün kısa tanıtımı (liste sayfasında görünür)..."></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Detaylı Açıklama</label>
+                            <textarea name="Description" class="form-control rich-text" rows="6" placeholder="Ürün hakkında detaylı bilgi..."></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label"><i class="fas fa-tools me-1"></i>Kullanılan Malzemeler</label>
+                            <textarea name="Materials" class="form-control" rows="4" placeholder="Her malzemeyi ayrı satıra yazın...&#10;Örn: Ponpon iplik - Pembe&#10;2 numara şiş&#10;Düğme - 5 adet"></textarea>
+                            <small class="text-muted">Her malzemeyi ayrı satıra yazın</small>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label"><i class="fas fa-book me-1"></i>Yapılışı</label>
+                            <textarea name="HowToMake" class="form-control" rows="6" placeholder="Ürünün nasıl yapıldığını anlatın..."></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Etiketler</label>
+                            <input type="text" name="Tags" class="form-control" placeholder="örgü, bebek, pembe (virgülle ayırın)" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Image Upload -->
+            <div class="admin-card">
+                <div class="admin-card-header"><h6><i class="fas fa-images me-2"></i>Ürün Görselleri</h6></div>
+                <div class="admin-card-body">
+                    <div class="image-upload-area" id="dropZone" onclick="document.getElementById('imageInput').click()">
+                        <i class="fas fa-cloud-upload-alt fa-3x mb-3"></i>
+                        <p>Resimleri buraya sürükleyin veya tıklayın</p>
+                        <small class="text-muted">JPG, PNG, WEBP - Maks 5MB - Birden fazla seçebilirsiniz</small>
+                    </div>
+                    <input type="file" name="imageFiles" id="imageInput" class="d-none" accept="image/*" multiple onchange="previewMultiple(this)" />
+                    <div id="imagePreviewGrid" class="image-preview-grid mt-3"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="admin-card mb-4">
+                <div class="admin-card-header"><h6><i class="fas fa-toggle-on me-2"></i>Yayın Ayarları</h6></div>
+                <div class="admin-card-body">
+                    <div class="form-check form-switch mb-3">
+                        <input type="checkbox" name="IsActive" value="true" class="form-check-input" id="isActive" checked />
+                        <label for="isActive" class="form-check-label">Aktif (Sitede görünür)</label>
+                    </div>
+                    <div class="form-check form-switch">
+                        <input type="checkbox" name="IsFeatured" value="true" class="form-check-input" id="isFeatured" />
+                        <label for="isFeatured" class="form-check-label"><i class="fas fa-star text-warning me-1"></i>Öne Çıkan</label>
+                    </div>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-pink w-100 btn-lg">
+                <i class="fas fa-save me-2"></i>Ürünü Kaydet
+            </button>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+<script>
+function previewMultiple(input) {
+    const grid = document.getElementById('imagePreviewGrid');
+    grid.innerHTML = '';
+    Array.from(input.files).forEach((file, i) => {
+        const reader = new FileReader();
+        reader.onload = e => {
+            const div = document.createElement('div');
+            div.className = 'preview-item';
+            div.innerHTML = `<img src="${e.target.result}" /><span>${i === 0 ? '<i class="fas fa-star text-warning"></i> Ana Resim' : 'Resim ' + (i+1)}</span>`;
+            grid.appendChild(div);
+        };
+        reader.readAsDataURL(file);
+    });
+}
+</script>
+}

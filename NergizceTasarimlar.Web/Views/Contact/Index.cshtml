@@ -1,0 +1,132 @@
+@{
+    ViewData["Title"] = "İletişim";
+    var settings = ViewBag.Settings as Dictionary<string,string> ?? new Dictionary<string,string>();
+}
+
+<div class="page-header">
+    <div class="container">
+        <h1 class="page-title">İletişim</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Anasayfa</a></li>
+                <li class="breadcrumb-item active">İletişim</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="container py-5">
+    @if(TempData["Success"] != null)
+    { <div class="alert alert-success-custom mb-4"><i class="fas fa-check-circle me-2"></i>@TempData["Success"]</div> }
+    @if(TempData["Error"] != null)
+    { <div class="alert alert-danger-custom mb-4"><i class="fas fa-exclamation-circle me-2"></i>@TempData["Error"]</div> }
+
+    <div class="row g-5">
+        <!-- Info Cards -->
+        <div class="col-lg-4">
+            <div class="contact-info">
+                <h3 class="contact-info-title">Bize Ulaşın</h3>
+                <p class="contact-info-text">Sorularınız, özel sipariş talepleriniz veya merak ettikleriniz için bize yazın!</p>
+
+                @if(settings.ContainsKey("ContactEmail"))
+                {
+                    <div class="contact-info-item">
+                        <div class="contact-info-icon" style="background:#E85D8A20; color:#E85D8A">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div>
+                            <h6>E-posta</h6>
+                            <a href="mailto:@settings["ContactEmail"]">@settings["ContactEmail"]</a>
+                        </div>
+                    </div>
+                }
+                @if(settings.ContainsKey("ContactPhone"))
+                {
+                    <div class="contact-info-item">
+                        <div class="contact-info-icon" style="background:#9B59B620; color:#9B59B6">
+                            <i class="fas fa-phone"></i>
+                        </div>
+                        <div>
+                            <h6>Telefon</h6>
+                            <a href="tel:@settings["ContactPhone"]">@settings["ContactPhone"]</a>
+                        </div>
+                    </div>
+                }
+                @if(settings.ContainsKey("WhatsAppNumber"))
+                {
+                    <div class="contact-info-item">
+                        <div class="contact-info-icon" style="background:#25D36620; color:#25D366">
+                            <i class="fab fa-whatsapp"></i>
+                        </div>
+                        <div>
+                            <h6>WhatsApp</h6>
+                            <a href="https://wa.me/@settings["WhatsAppNumber"]" target="_blank">WhatsApp ile yaz</a>
+                        </div>
+                    </div>
+                }
+                @if(settings.ContainsKey("ContactAddress"))
+                {
+                    <div class="contact-info-item">
+                        <div class="contact-info-icon" style="background:#F39C1220; color:#F39C12">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div>
+                            <h6>Adres</h6>
+                            <span>@settings["ContactAddress"]</span>
+                        </div>
+                    </div>
+                }
+
+                <div class="contact-social mt-4">
+                    @if(settings.ContainsKey("InstagramUrl") && settings["InstagramUrl"] != "#")
+                    { <a href="@settings["InstagramUrl"]" target="_blank" class="social-btn instagram"><i class="fab fa-instagram"></i></a> }
+                    @if(settings.ContainsKey("FacebookUrl") && settings["FacebookUrl"] != "#")
+                    { <a href="@settings["FacebookUrl"]" target="_blank" class="social-btn facebook"><i class="fab fa-facebook-f"></i></a> }
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Form -->
+        <div class="col-lg-8">
+            <div class="contact-form-card">
+                <h3 class="form-card-title"><i class="fas fa-paper-plane me-2"></i>Mesaj Gönder</h3>
+                <form asp-controller="Contact" asp-action="Send" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Adınız Soyadınız *</label>
+                            <input type="text" name="name" class="form-control-custom" required placeholder="Adınız..." />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">E-posta Adresiniz *</label>
+                            <input type="email" name="email" class="form-control-custom" required placeholder="email@ornek.com" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Telefon</label>
+                            <input type="tel" name="phone" class="form-control-custom" placeholder="+90 555 000 0000" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Konu *</label>
+                            <input type="text" name="subject" class="form-control-custom" required placeholder="Mesajınızın konusu" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Mesajınız *</label>
+                            <textarea name="message" rows="6" class="form-control-custom" required placeholder="Mesajınızı buraya yazın..."></textarea>
+                        </div>
+                        <div class="col-12">
+                            <p class="form-privacy-note">
+                                <i class="fas fa-lock me-1"></i>
+                                Kişisel bilgileriniz <a asp-controller="Legal" asp-action="Kvkk">KVKK</a> kapsamında korunmaktadır.
+                            </p>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary-custom btn-lg">
+                                <i class="fas fa-paper-plane me-2"></i>Mesaj Gönder
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

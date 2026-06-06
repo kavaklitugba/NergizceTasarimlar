@@ -1,0 +1,86 @@
+@using NergizceTasarimlar.Core.Entities
+@model AboutPage
+@{
+    ViewData["Title"] = "Hakkımda";
+}
+
+<div class="page-header">
+    <div class="container">
+        <h1 class="page-title">Hakkımda</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Anasayfa</a></li>
+                <li class="breadcrumb-item active">Hakkımda</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="container py-5">
+    @if(Model != null)
+    {
+        <div class="row g-5 align-items-center">
+            @if(!string.IsNullOrEmpty(Model.ProfileImagePath))
+            {
+                <div class="col-lg-4 text-center">
+                    <div class="about-image-wrap">
+                        <img src="@Model.ProfileImagePath" alt="Profil" class="about-profile-img" />
+                        <div class="about-image-badge"><i class="fas fa-yarn"></i></div>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <h2 class="about-title">@Model.Title</h2>
+                    <div class="about-content">@Html.Raw(Model.Content)</div>
+                </div>
+            }
+            else
+            {
+                <div class="col-12 text-center mb-4">
+                    <div class="about-craft-icon"><i class="fas fa-yarn fa-3x"></i></div>
+                </div>
+                <div class="col-lg-8 mx-auto">
+                    <h2 class="about-title text-center">@Model.Title</h2>
+                    <div class="about-content">@Html.Raw(Model.Content)</div>
+                </div>
+            }
+        </div>
+
+        @if(!string.IsNullOrEmpty(Model.VideoUrl))
+        {
+            <div class="about-video mt-5 text-center">
+                <h4 class="mb-3">Video</h4>
+                <div class="ratio ratio-16x9 mx-auto" style="max-width:640px">
+                    <iframe src="@Model.VideoUrl" allowfullscreen></iframe>
+                </div>
+            </div>
+        }
+    }
+
+    <!-- Skills/Crafts Display -->
+    <div class="about-crafts mt-5">
+        <h3 class="text-center mb-4">Uzmanlık Alanlarım</h3>
+        <div class="row g-4 text-center">
+            <div class="col-md-4">
+                <div class="craft-skill-card" style="--cs-color: #E85D8A">
+                    <div class="craft-skill-icon"><i class="fas fa-yarn"></i></div>
+                    <h5>Örgü Tasarımlar</h5>
+                    <p>Renkli ve şık örgü modelleri, atkı, şal, kazak ve daha fazlası</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="craft-skill-card" style="--cs-color: #9B59B6">
+                    <div class="craft-skill-icon"><i class="fas fa-baby"></i></div>
+                    <h5>Bebek Yelekleri</h5>
+                    <p>Minik bebekler için sevimli ve sıcacık el örgüsü yelekler</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="craft-skill-card" style="--cs-color: #3DBDA6">
+                    <div class="craft-skill-icon"><i class="fas fa-paint-brush"></i></div>
+                    <h5>Nakış İşleri</h5>
+                    <p>İnce el işçiliğiyle hazırlanan nakış tasarımları</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

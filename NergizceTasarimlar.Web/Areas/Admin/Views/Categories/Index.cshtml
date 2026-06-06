@@ -1,0 +1,41 @@
+@using NergizceTasarimlar.Business.DTOs
+@model IEnumerable<CategoryDto>
+@{ Layout = "_AdminLayout"; ViewData["Title"] = "Kategoriler"; }
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0"><i class="fas fa-tags me-2"></i>Kategoriler</h4>
+    <a asp-area="Admin" asp-action="Create" class="btn btn-pink"><i class="fas fa-plus me-2"></i>Yeni Kategori</a>
+</div>
+<div class="admin-card">
+    <div class="table-responsive">
+        <table class="table admin-table">
+            <thead><tr><th>Resim</th><th>Ad</th><th>Açıklama</th><th>Renk</th><th>Ürün</th><th>Sıra</th><th>Durum</th><th>İşlem</th></tr></thead>
+            <tbody>
+                @foreach(var cat in Model.OrderBy(c => c.DisplayOrder))
+                {
+                    <tr>
+                        <td>
+                            @if(!string.IsNullOrEmpty(cat.ImagePath))
+                            { <img src="@cat.ImagePath" alt="@cat.Name" class="table-thumb" /> }
+                            else
+                            { <div class="table-thumb-placeholder" style="background:@cat.ColorHex"><i class="fas fa-yarn text-white"></i></div> }
+                        </td>
+                        <td><strong>@cat.Name</strong><br/><small class="text-muted">/@cat.Slug</small></td>
+                        <td>@cat.Description</td>
+                        <td><span class="color-swatch" style="background:@cat.ColorHex" title="@cat.ColorHex"></span></td>
+                        <td><span class="badge bg-secondary">@cat.ProductCount</span></td>
+                        <td>@cat.DisplayOrder</td>
+                        <td>@if(cat.IsActive){<span class="badge bg-success">Aktif</span>}else{<span class="badge bg-danger">Pasif</span>}</td>
+                        <td>
+                            <a asp-area="Admin" asp-action="Edit" asp-route-id="@cat.Id" class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i></a>
+                            <form asp-area="Admin" asp-action="Delete" asp-route-id="@cat.Id" method="post" class="d-inline" onsubmit="return confirm('Bu kategoriyi silmek istediğinizden emin misiniz?')">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

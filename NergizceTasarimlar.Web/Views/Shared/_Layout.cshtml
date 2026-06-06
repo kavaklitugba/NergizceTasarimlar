@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="@(ViewBag.Settings != null && ((Dictionary<string,string>)ViewBag.Settings).ContainsKey("SiteDescription") ? ((Dictionary<string,string>)ViewBag.Settings)["SiteDescription"] : "El yapımı örgü ve nakış ürünleri")" />
+    <title>@ViewData["Title"] - @(ViewBag.Settings != null && ((Dictionary<string,string>)ViewBag.Settings).ContainsKey("SiteTitle") ? ((Dictionary<string,string>)ViewBag.Settings)["SiteTitle"] : "Nergizce Tasarımlar")</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&family=Playfair+Display:wght@400;600;700&display=swap" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="icon" type="image/svg+xml" href="~/images/favicon.svg" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <!-- Cookie Banner -->
+    <div id="cookieBanner" class="cookie-banner d-none">
+        <div class="container d-flex align-items-center justify-content-between gap-3 flex-wrap">
+            <p class="mb-0"><i class="fas fa-cookie-bite me-2"></i>Bu site deneyiminizi iyileştirmek için çerez kullanmaktadır. <a href="/Legal/CookiePolicy">Daha fazla bilgi</a></p>
+            <div class="d-flex gap-2">
+                <button onclick="acceptCookies()" class="btn btn-sm btn-pink">Kabul Et</button>
+                <button onclick="rejectCookies()" class="btn btn-sm btn-outline-secondary">Reddet</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="site-header">
+        <div class="header-top">
+            <div class="container d-flex justify-content-between align-items-center">
+                <div class="social-links">
+                    @{
+                        var settings = ViewBag.Settings as Dictionary<string,string> ?? new Dictionary<string,string>();
+                        var igUrl = settings.ContainsKey("InstagramUrl") ? settings["InstagramUrl"] : "#";
+                    }
+                    <a href="@igUrl" target="_blank"><i class="fab fa-instagram"></i></a>
+                </div>
+                <div class="header-contact text-end">
+                    @if(settings.ContainsKey("ContactEmail"))
+                    { <span><i class="fas fa-envelope me-1"></i>@settings["ContactEmail"]</span> }
+                </div>
+            </div>
+        </div>
+        <nav class="navbar navbar-expand-lg">
+            <div class="container">
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                    <span class="brand-icon"><i class="fas fa-yarn"></i></span>
+                    <span class="brand-text">@(settings.ContainsKey("SiteTitle") ? settings["SiteTitle"] : "Nergizce Tasarımlar")</span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navMenu">
+                    <ul class="navbar-nav ms-auto align-items-center">
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Anasayfa</a></li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Ürünlerim</a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" asp-controller="Products" asp-action="Index">Tüm Ürünler</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                @if(ViewBag.Categories != null)
+                                {
+                                    foreach(var cat in (IEnumerable<NergizceTasarimlar.Business.DTOs.CategoryDto>)ViewBag.Categories)
+                                    {
+                                        <li><a class="dropdown-item" asp-controller="Products" asp-action="Index" asp-route-categoryId="@cat.Id">
+                                            <span class="cat-dot" style="background:@cat.ColorHex"></span>@cat.Name
+                                        </a></li>
+                                    }
+                                }
+                            </ul>
+                        </li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="About" asp-action="Index">Hakkımda</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Contact" asp-action="Index">İletişim</a></li>
+                        <li class="nav-item ms-2">
+                            <form asp-controller="Products" asp-action="Index" method="get" class="search-form d-flex">
+                                <input type="text" name="search" placeholder="Ürün ara..." class="search-input" />
+                                <button type="submit" class="search-btn"><i class="fas fa-search"></i></button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        @RenderBody()
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="footer-waves">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M985.66,92.83C906.67,72,823.78,31,743.84,14.19c-82.26-17.34-168.06-16.33-250.45.39-57.84,11.73-114,31.07-172,41.86A600.21,600.21,0,0,1,0,27.35V120H1200V95.8C1132.19,118.92,1055.71,111.31,985.66,92.83Z"></path>
+            </svg>
+        </div>
+        <div class="container">
+            <div class="row gy-4">
+                <div class="col-lg-4">
+                    <div class="footer-brand">
+                        <i class="fas fa-yarn me-2"></i>@(settings.ContainsKey("SiteTitle") ? settings["SiteTitle"] : "Nergizce Tasarımlar")
+                    </div>
+                    <p class="footer-desc">@(settings.ContainsKey("SiteDescription") ? settings["SiteDescription"] : "El yapımı örgü ve nakış ürünleri")</p>
+                    <div class="footer-social">
+                        <a href="@igUrl" target="_blank"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-2">
+                    <h6 class="footer-heading">Hızlı Linkler</h6>
+                    <ul class="footer-links">
+                        <li><a asp-controller="Home" asp-action="Index">Anasayfa</a></li>
+                        <li><a asp-controller="Products" asp-action="Index">Ürünlerim</a></li>
+                        <li><a asp-controller="About" asp-action="Index">Hakkımda</a></li>
+                        <li><a asp-controller="Contact" asp-action="Index">İletişim</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-2">
+                    <h6 class="footer-heading">Kategoriler</h6>
+                    <ul class="footer-links">
+                        @if(ViewBag.Categories != null)
+                        {
+                            foreach(var cat in (IEnumerable<NergizceTasarimlar.Business.DTOs.CategoryDto>)ViewBag.Categories)
+                            {
+                                <li><a asp-controller="Products" asp-action="Index" asp-route-categoryId="@cat.Id">@cat.Name</a></li>
+                            }
+                        }
+                    </ul>
+                </div>
+                <div class="col-lg-2">
+                    <h6 class="footer-heading">Yasal</h6>
+                    <ul class="footer-links">
+                        <li><a asp-controller="Legal" asp-action="Privacy">Gizlilik Politikası</a></li>
+                        <li><a asp-controller="Legal" asp-action="Kvkk">KVKK</a></li>
+                        <li><a asp-controller="Legal" asp-action="Terms">Kullanım Koşulları</a></li>
+                        <li><a asp-controller="Legal" asp-action="CookiePolicy">Çerez Politikası</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-2">
+                    <h6 class="footer-heading">İletişim</h6>
+                    <ul class="footer-links">
+                        @if(settings.ContainsKey("ContactEmail"))
+                        { <li><i class="fas fa-envelope me-2"></i>@settings["ContactEmail"]</li> }
+                        @if(settings.ContainsKey("ContactAddress"))
+                        { <li><i class="fas fa-map-marker-alt me-2"></i>@settings["ContactAddress"]</li> }
+                    </ul>
+                </div>
+            </div>
+            <hr class="footer-divider" />
+            <p class="footer-copy text-center">@(settings.ContainsKey("FooterText") ? settings["FooterText"] : "© 2024 Nergizce Tasarımlar")</p>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

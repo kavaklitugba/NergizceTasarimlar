@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Admin Panel | Nergizce Tasarımlar</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&display=swap" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    <link rel="icon" type="image/svg+xml" href="~/images/favicon.svg" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="admin-body">
+    <div class="admin-wrapper">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar" id="adminSidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="fas fa-yarn me-2"></i>
+                    <span>Nergizce Admin</span>
+                </div>
+                <button class="sidebar-toggle-btn" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">Yönetim</div>
+                <ul class="sidebar-menu">
+                    <li>
+                        <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "active" : "")">
+                            <i class="fas fa-tachometer-alt"></i><span>Dashboard</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="nav-section-title">İçerik</div>
+                <ul class="sidebar-menu">
+                    <li>
+                        <a asp-area="Admin" asp-controller="Categories" asp-action="Index" class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Categories" ? "active" : "")">
+                            <i class="fas fa-tags"></i><span>Kategoriler</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a asp-area="Admin" asp-controller="Products" asp-action="Index" class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Products" ? "active" : "")">
+                            <i class="fas fa-box-open"></i><span>Ürünler</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="nav-section-title">İletişim</div>
+                <ul class="sidebar-menu">
+                    <li>
+                        <a asp-area="Admin" asp-controller="Messages" asp-action="Index" class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Messages" ? "active" : "")">
+                            <i class="fas fa-envelope"></i><span>Mesajlar</span>
+                            @if(ViewBag.UnreadMessages != null && (int)ViewBag.UnreadMessages > 0)
+                            { <span class="badge-count">@ViewBag.UnreadMessages</span> }
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="nav-section-title">Ayarlar</div>
+                <ul class="sidebar-menu">
+                    <li>
+                        <a asp-area="Admin" asp-controller="Settings" asp-action="About" class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Settings" && ViewContext.RouteData.Values["action"]?.ToString() == "About" ? "active" : "")">
+                            <i class="fas fa-user-circle"></i><span>Hakkımda</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a asp-area="Admin" asp-controller="Settings" asp-action="Index" class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Settings" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")">
+                            <i class="fas fa-cog"></i><span>Site Ayarları</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a asp-area="" asp-controller="Home" asp-action="Index" target="_blank" class="sidebar-site-link">
+                    <i class="fas fa-external-link-alt me-2"></i>Siteyi Gör
+                </a>
+                <a asp-area="Admin" asp-controller="Account" asp-action="Logout" class="sidebar-logout">
+                    <i class="fas fa-sign-out-alt me-2"></i>Çıkış
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="admin-main">
+            <!-- Top Bar -->
+            <header class="admin-topbar">
+                <button class="topbar-toggle" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="topbar-title">@ViewData["Title"]</div>
+                <div class="topbar-actions">
+                    <span class="admin-user"><i class="fas fa-user-circle me-2"></i>Admin</span>
+                </div>
+            </header>
+
+            <!-- Content -->
+            <div class="admin-content">
+                @if(TempData["Success"] != null)
+                { <div class="alert alert-success alert-dismissible fade show"><i class="fas fa-check-circle me-2"></i>@TempData["Success"]<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div> }
+                @if(TempData["Error"] != null)
+                { <div class="alert alert-danger alert-dismissible fade show"><i class="fas fa-exclamation-circle me-2"></i>@TempData["Error"]<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div> }
+
+                @RenderBody()
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/admin.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,37 @@
+@using NergizceTasarimlar.Core.Entities
+@model AboutPage
+@{ Layout = "_AdminLayout"; ViewData["Title"] = "Hakkımda Düzenle"; }
+
+<div class="mb-4"><h4><i class="fas fa-user-circle me-2"></i>Hakkımda Sayfası</h4></div>
+<div class="row"><div class="col-lg-9">
+<div class="admin-card"><div class="admin-card-body">
+<form asp-area="Admin" asp-action="About" method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="Id" value="@Model.Id" />
+    <div class="row g-3">
+        <div class="col-12">
+            <label class="form-label">Başlık</label>
+            <input type="text" name="Title" class="form-control" value="@Model.Title" />
+        </div>
+        <div class="col-12">
+            <label class="form-label">Profil Fotoğrafı</label>
+            @if(!string.IsNullOrEmpty(Model.ProfileImagePath))
+            { <img src="@Model.ProfileImagePath" class="img-preview mb-2 d-block" /><input type="hidden" name="ProfileImagePath" value="@Model.ProfileImagePath" /> }
+            <input type="file" name="profileImage" class="form-control" accept="image/*" onchange="previewImg(this,'profilePreview')" />
+            <img id="profilePreview" class="img-preview mt-2 d-none" />
+        </div>
+        <div class="col-12">
+            <label class="form-label">İçerik (HTML destekler)</label>
+            <textarea name="Content" class="form-control" rows="12">@Model.Content</textarea>
+        </div>
+        <div class="col-12">
+            <label class="form-label">Video URL (YouTube embed)</label>
+            <input type="text" name="VideoUrl" class="form-control" value="@Model.VideoUrl" placeholder="https://www.youtube.com/embed/..." />
+        </div>
+        <div class="col-12">
+            <button type="submit" class="btn btn-pink"><i class="fas fa-save me-2"></i>Kaydet</button>
+        </div>
+    </div>
+</form>
+</div></div>
+</div></div>

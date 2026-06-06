@@ -1,0 +1,196 @@
+@{
+    ViewData["Title"] = "Anasayfa";
+    var settings = ViewBag.Settings as Dictionary<string,string> ?? new Dictionary<string,string>();
+    var heroTitle = settings.ContainsKey("HeroTitle") ? settings["HeroTitle"] : "El Yapımı Tasarımlar";
+    var heroSub = settings.ContainsKey("HeroSubtitle") ? settings["HeroSubtitle"] : "Örgü, Nakış ve Bebek Ürünleri";
+    var categories = ViewBag.Categories as IEnumerable<CategoryDto> ?? Enumerable.Empty<CategoryDto>();
+    var featured = ViewBag.FeaturedProducts as IEnumerable<ProductDto> ?? Enumerable.Empty<ProductDto>();
+}
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="hero-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+        <div class="shape shape-4"></div>
+    </div>
+    <div class="container">
+        <div class="row align-items-center min-vh-hero">
+            <div class="col-lg-6">
+                <div class="hero-badge mb-3"><i class="fas fa-heart me-2"></i>El Yapımı & Sevgiyle</div>
+                <h1 class="hero-title">@heroTitle</h1>
+                <p class="hero-subtitle">@heroSub</p>
+                <div class="hero-actions">
+                    <a asp-controller="Products" asp-action="Index" class="btn btn-primary-custom me-3">
+                        <i class="fas fa-shopping-basket me-2"></i>Ürünleri Keşfet
+                    </a>
+                    <a asp-controller="Contact" asp-action="Index" class="btn btn-outline-custom">
+                        <i class="fas fa-envelope me-2"></i>İletişime Geç
+                    </a>
+                </div>
+                <div class="hero-stats mt-4">
+                    <div class="stat-item">
+                        <span class="stat-number">100+</span>
+                        <span class="stat-label">Ürün</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">❤️</span>
+                        <span class="stat-label">El Yapımı</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">✨</span>
+                        <span class="stat-label">Özel Sipariş</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <div class="hero-illustration">
+                    <div class="craft-circle">
+                        <i class="fas fa-yarn hero-icon"></i>
+                    </div>
+                    <div class="floating-badge badge-1"><i class="fas fa-baby me-1"></i>Bebek Yelekleri</div>
+                    <div class="floating-badge badge-2"><i class="fas fa-star me-1"></i>Örgü</div>
+                    <div class="floating-badge badge-3"><i class="fas fa-paint-brush me-1"></i>Nakış</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section -->
+<section class="section-categories py-5">
+    <div class="container">
+        <div class="section-header text-center mb-5">
+            <span class="section-badge">Kategoriler</span>
+            <h2 class="section-title">Ne Arıyorsunuz?</h2>
+            <p class="section-subtitle">Anneannenin sıcaklığıyla hazırlanan tüm kategorileri keşfedin</p>
+        </div>
+        <div class="row g-4">
+            @foreach(var cat in categories)
+            {
+                <div class="col-sm-6 col-lg-3">
+                    <a asp-controller="Products" asp-action="Index" asp-route-categoryId="@cat.Id" class="category-card" style="--cat-color: @(cat.ColorHex ?? "#E85D8A")">
+                        <div class="category-icon">
+                            @if(!string.IsNullOrEmpty(cat.ImagePath))
+                            { <img src="@cat.ImagePath" alt="@cat.Name" /> }
+                            else
+                            { <i class="fas fa-yarn"></i> }
+                        </div>
+                        <h5 class="category-name">@cat.Name</h5>
+                        <p class="category-desc">@cat.Description</p>
+                        <span class="category-count">@cat.ProductCount ürün</span>
+                        <div class="category-arrow"><i class="fas fa-arrow-right"></i></div>
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products Section -->
+@if(featured.Any())
+{
+<section class="section-featured py-5">
+    <div class="container">
+        <div class="section-header text-center mb-5">
+            <span class="section-badge badge-purple">Öne Çıkanlar</span>
+            <h2 class="section-title">Sevilen Ürünler</h2>
+            <p class="section-subtitle">En çok beğenilen el yapımı tasarımlar</p>
+        </div>
+        <div class="row g-4">
+            @foreach(var product in featured)
+            {
+                <div class="col-sm-6 col-lg-3">
+                    <div class="product-card">
+                        <div class="product-image-wrap">
+                            @if(!string.IsNullOrEmpty(product.MainImagePath))
+                            { <img src="@product.MainImagePath" alt="@product.Name" class="product-img" /> }
+                            else
+                            { <div class="product-img-placeholder"><i class="fas fa-yarn"></i></div> }
+                            <div class="product-overlay">
+                                <a asp-controller="Products" asp-action="Detail" asp-route-id="@product.Id" class="btn-view">
+                                    <i class="fas fa-eye me-1"></i>İncele
+                                </a>
+                            </div>
+                            @if(!string.IsNullOrEmpty(product.CategoryColor))
+                            { <span class="product-badge" style="background:@product.CategoryColor">@product.CategoryName</span> }
+                        </div>
+                        <div class="product-info">
+                            <h6 class="product-name">@product.Name</h6>
+                            @if(!string.IsNullOrEmpty(product.ShortDescription))
+                            { <p class="product-desc">@product.ShortDescription</p> }
+                            @if(product.Price.HasValue)
+                            { <span class="product-price">@product.Price.Value.ToString("N2") ₺</span> }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="text-center mt-4">
+            <a asp-controller="Products" asp-action="Index" class="btn btn-primary-custom">
+                <i class="fas fa-th-large me-2"></i>Tüm Ürünleri Gör
+            </a>
+        </div>
+    </div>
+</section>
+}
+
+<!-- Why Us Section -->
+<section class="section-why py-5">
+    <div class="container">
+        <div class="section-header text-center mb-5">
+            <span class="section-badge badge-teal">Neden Biz?</span>
+            <h2 class="section-title">El Yapımının Sıcaklığı</h2>
+        </div>
+        <div class="row g-4 text-center">
+            <div class="col-md-3">
+                <div class="why-card" style="--why-color: #E85D8A">
+                    <div class="why-icon"><i class="fas fa-heart"></i></div>
+                    <h5>Sevgiyle Yapılır</h5>
+                    <p>Her ürün sabır ve sevgiyle, tek tek örülür</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="why-card" style="--why-color: #9B59B6">
+                    <div class="why-icon"><i class="fas fa-leaf"></i></div>
+                    <h5>Kaliteli Malzeme</h5>
+                    <p>Sadece en kaliteli iplik ve kumaşlar kullanılır</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="why-card" style="--why-color: #3DBDA6">
+                    <div class="why-icon"><i class="fas fa-palette"></i></div>
+                    <h5>Özel Renkler</h5>
+                    <p>İstediğiniz renk ve desende sipariş verebilirsiniz</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="why-card" style="--why-color: #F39C12">
+                    <div class="why-icon"><i class="fas fa-gift"></i></div>
+                    <h5>Hediye Paketi</h5>
+                    <p>Sevdiklerinize özel hediye paketi seçeneği</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="section-cta py-5">
+    <div class="container">
+        <div class="cta-box">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h3 class="cta-title">Özel Sipariş Vermek İster Misiniz?</h3>
+                    <p class="cta-text">Renk, boyut, desen... Her şey sizin istediğiniz gibi!</p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a asp-controller="Contact" asp-action="Index" class="btn btn-white-custom">
+                        <i class="fas fa-envelope me-2"></i>Hemen İletişime Geç
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

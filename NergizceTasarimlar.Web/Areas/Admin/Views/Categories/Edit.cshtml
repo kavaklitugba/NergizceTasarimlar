@@ -1,0 +1,56 @@
+@using NergizceTasarimlar.Core.Entities
+@model Category
+@{ Layout = "_AdminLayout"; ViewData["Title"] = "Kategori Düzenle"; }
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4><i class="fas fa-edit me-2"></i>Kategori Düzenle</h4>
+    <a asp-area="Admin" asp-action="Index" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>Geri</a>
+</div>
+<div class="row"><div class="col-lg-8">
+<div class="admin-card"><div class="admin-card-body">
+<form asp-area="Admin" asp-action="Edit" method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="Id" value="@Model.Id" />
+    <input type="hidden" name="Slug" value="@Model.Slug" />
+    <div class="row g-3">
+        <div class="col-md-8">
+            <label class="form-label">Kategori Adı *</label>
+            <input type="text" name="Name" class="form-control" required value="@Model.Name" />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Sıralama</label>
+            <input type="number" name="DisplayOrder" class="form-control" value="@Model.DisplayOrder" />
+        </div>
+        <div class="col-12">
+            <label class="form-label">Açıklama</label>
+            <textarea name="Description" class="form-control" rows="3">@Model.Description</textarea>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Renk (HEX)</label>
+            <div class="input-group">
+                <input type="color" name="ColorHex" class="form-control form-control-color" value="@(Model.ColorHex ?? "#E85D8A")" id="colorPicker" />
+                <input type="text" class="form-control" value="@Model.ColorHex" placeholder="#E85D8A" />
+            </div>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Kategori Görseli</label>
+            @if(!string.IsNullOrEmpty(Model.ImagePath))
+            { <img src="@Model.ImagePath" class="img-preview mb-2 d-block" /> }
+            <input type="file" name="imageFile" class="form-control" accept="image/*" onchange="previewImg(this,'imgPreview2')" />
+            <img id="imgPreview2" class="img-preview mt-2 d-none" />
+            <input type="hidden" name="ImagePath" value="@Model.ImagePath" />
+        </div>
+        <div class="col-12">
+            <div class="form-check">
+                <input type="checkbox" name="IsActive" value="true" class="form-check-input" id="isActive" @(Model.IsActive ? "checked" : "") />
+                <label for="isActive" class="form-check-label">Aktif</label>
+            </div>
+        </div>
+        <div class="col-12">
+            <button type="submit" class="btn btn-pink me-2"><i class="fas fa-save me-2"></i>Güncelle</button>
+            <a asp-area="Admin" asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+        </div>
+    </div>
+</form>
+</div></div>
+</div></div>

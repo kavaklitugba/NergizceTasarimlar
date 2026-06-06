@@ -1,0 +1,38 @@
+@using NergizceTasarimlar.Business.DTOs
+@model ContactMessageDto
+@{ Layout = "_AdminLayout"; ViewData["Title"] = "Mesaj Detayı"; }
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4><i class="fas fa-envelope-open me-2"></i>Mesaj Detayı</h4>
+    <a asp-area="Admin" asp-action="Index" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>Geri</a>
+</div>
+<div class="row"><div class="col-lg-8">
+<div class="admin-card">
+    <div class="admin-card-body">
+        <div class="message-detail">
+            <div class="msg-header">
+                <div class="msg-sender"><i class="fas fa-user-circle fa-2x me-3"></i>
+                    <div><strong>@Model.Name</strong><br/>
+                    <a href="mailto:@Model.Email">@Model.Email</a>
+                    @if(!string.IsNullOrEmpty(Model.Phone)){ <span class="ms-2"><i class="fas fa-phone me-1"></i>@Model.Phone</span> }
+                    </div>
+                </div>
+                <div class="msg-date text-muted"><i class="fas fa-clock me-1"></i>@Model.CreatedAt.ToString("dd MMMM yyyy HH:mm", new System.Globalization.CultureInfo("tr-TR"))</div>
+            </div>
+            <hr/>
+            <h5 class="msg-subject">@Model.Subject</h5>
+            <div class="msg-body">@Model.Message</div>
+            <hr/>
+            <div class="msg-actions">
+                <a href="mailto:@Model.Email?subject=RE: @Model.Subject" class="btn btn-pink">
+                    <i class="fas fa-reply me-2"></i>E-posta ile Yanıtla
+                </a>
+                <form asp-area="Admin" asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-inline" onsubmit="return confirm('Mesajı silmek istediğinizden emin misiniz?')">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-danger ms-2"><i class="fas fa-trash me-2"></i>Sil</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</div></div>

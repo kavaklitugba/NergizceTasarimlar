@@ -1,0 +1,11 @@
+@{ ViewData["Title"] = "Bir Hata Oluştu"; }
+<div class="container py-5 text-center">
+    <div class="error-page">
+        <div class="error-icon"><i class="fas fa-exclamation-triangle fa-4x"></i></div>
+        <h1 class="error-code">Hata</h1>
+        <p class="error-message">Bir şeyler yanlış gitti. Lütfen tekrar deneyin.</p>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-primary-custom mt-3">
+            <i class="fas fa-home me-2"></i>Anasayfaya Dön
+        </a>
+    </div>
+</div>

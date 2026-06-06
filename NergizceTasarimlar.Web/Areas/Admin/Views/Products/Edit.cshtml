@@ -1,0 +1,156 @@
+@using NergizceTasarimlar.Core.Entities
+@model Product
+@{ Layout = "_AdminLayout"; ViewData["Title"] = "Ürün Düzenle"; }
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4><i class="fas fa-edit me-2"></i>Ürün Düzenle</h4>
+    <a asp-area="Admin" asp-action="Index" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>Geri</a>
+</div>
+
+<form asp-area="Admin" asp-action="Edit" method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="Id" value="@Model.Id" />
+    <input type="hidden" name="Slug" value="@Model.Slug" />
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="admin-card mb-4">
+                <div class="admin-card-header"><h6><i class="fas fa-info-circle me-2"></i>Temel Bilgiler</h6></div>
+                <div class="admin-card-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Ürün Adı *</label>
+                            <input type="text" name="Name" class="form-control" required value="@Model.Name" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Kategori *</label>
+                            <select name="CategoryId" class="form-select" required>
+                                @foreach(var cat in (IEnumerable<NergizceTasarimlar.Business.DTOs.CategoryDto>)ViewBag.Categories)
+                                {
+                                    if (cat.Id == Model.CategoryId)
+                                    { <option value="@cat.Id" selected="selected">@cat.Name</option> }
+                                    else
+                                    { <option value="@cat.Id">@cat.Name</option> }
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Fiyat (₺)</label>
+                            <input type="number" step="0.01" name="Price" class="form-control" value="@Model.Price" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Kısa Açıklama</label>
+                            <textarea name="ShortDescription" class="form-control" rows="2">@Model.ShortDescription</textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Detaylı Açıklama</label>
+                            <textarea name="Description" class="form-control" rows="6">@Model.Description</textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label"><i class="fas fa-tools me-1"></i>Kullanılan Malzemeler</label>
+                            <textarea name="Materials" class="form-control" rows="4">@Model.Materials</textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label"><i class="fas fa-book me-1"></i>Yapılışı</label>
+                            <textarea name="HowToMake" class="form-control" rows="6">@Model.HowToMake</textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Etiketler</label>
+                            <input type="text" name="Tags" class="form-control" value="@Model.Tags" placeholder="örgü, bebek, pembe" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Existing Images -->
+            @if(ViewBag.ProductImages != null)
+            {
+                var images = ViewBag.ProductImages as IEnumerable<NergizceTasarimlar.Business.DTOs.ProductImageDto>;
+                if(images != null && images.Any())
+                {
+                    <div class="admin-card mb-4">
+                        <div class="admin-card-header"><h6><i class="fas fa-images me-2"></i>Mevcut Görseller</h6></div>
+                        <div class="admin-card-body">
+                            <div class="existing-images-grid">
+                                @foreach(var img in images)
+                                {
+                                    <div class="existing-img-item @(img.IsMain ? "is-main" : "")">
+                                        <img src="@img.ImagePath" alt="" />
+                                        @if(img.IsMain){ <span class="main-badge"><i class="fas fa-star"></i> Ana</span> }
+                                        <div class="img-actions">
+                                            @if(!img.IsMain)
+                                            {
+                                                <form asp-area="Admin" asp-action="SetMainImage" method="post" class="d-inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="imageId" value="@img.Id" />
+                                                    <input type="hidden" name="productId" value="@Model.Id" />
+                                                    <button type="submit" class="btn btn-xs btn-warning" title="Ana Resim Yap"><i class="fas fa-star"></i></button>
+                                                </form>
+                                            }
+                                            <form asp-area="Admin" asp-action="DeleteImage" method="post" class="d-inline" onsubmit="return confirm('Bu resmi silmek istiyor musunuz?')">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="imageId" value="@img.Id" />
+                                                <input type="hidden" name="productId" value="@Model.Id" />
+                                                <button type="submit" class="btn btn-xs btn-danger"><i class="fas fa-times"></i></button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+
+            <!-- New Images -->
+            <div class="admin-card">
+                <div class="admin-card-header"><h6><i class="fas fa-cloud-upload-alt me-2"></i>Yeni Resim Ekle</h6></div>
+                <div class="admin-card-body">
+                    <div class="image-upload-area" onclick="document.getElementById('newImages').click()">
+                        <i class="fas fa-plus-circle fa-2x mb-2"></i>
+                        <p class="mb-0">Yeni resimler eklemek için tıklayın</p>
+                    </div>
+                    <input type="file" name="imageFiles" id="newImages" class="d-none" accept="image/*" multiple onchange="previewMultiple(this)" />
+                    <div id="imagePreviewGrid" class="image-preview-grid mt-3"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="admin-card mb-4">
+                <div class="admin-card-header"><h6><i class="fas fa-toggle-on me-2"></i>Yayın Ayarları</h6></div>
+                <div class="admin-card-body">
+                    <div class="form-check form-switch mb-3">
+                        <input type="checkbox" name="IsActive" value="true" class="form-check-input" id="isActive" @(Model.IsActive ? "checked" : "") />
+                        <label for="isActive" class="form-check-label">Aktif</label>
+                    </div>
+                    <div class="form-check form-switch">
+                        <input type="checkbox" name="IsFeatured" value="true" class="form-check-input" id="isFeatured" @(Model.IsFeatured ? "checked" : "") />
+                        <label for="isFeatured" class="form-check-label"><i class="fas fa-star text-warning me-1"></i>Öne Çıkan</label>
+                    </div>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-pink w-100 btn-lg">
+                <i class="fas fa-save me-2"></i>Güncelle
+            </button>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+<script>
+function previewMultiple(input) {
+    const grid = document.getElementById('imagePreviewGrid');
+    grid.innerHTML = '';
+    Array.from(input.files).forEach((file, i) => {
+        const reader = new FileReader();
+        reader.onload = e => {
+            const div = document.createElement('div');
+            div.className = 'preview-item';
+            div.innerHTML = `<img src="${e.target.result}" /><span>Yeni Resim ${i+1}</span>`;
+            grid.appendChild(div);
+        };
+        reader.readAsDataURL(file);
+    });
+}
+</script>
+}
